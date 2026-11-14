@@ -1,14 +1,14 @@
 # Employee Leave AI Assistant
 
-A Java learning project that answers employee leave questions using **Spring AI, Gemini, RAG, tool calling, and an MCP server**. Built to understand AI application design and explain the decisions in interviews.
+A Java learning project that answers employee leave questions using **Spring AI, Gemini, RAG, tool calling, and an MCP server**. It includes structured extraction, local tools, policy retrieval, and a remote balance capability.
 
 **Example:** “Can John take annual leave from 2026-11-10 to 2026-11-12?” The local assessment endpoint can ask tools for his balance, company rules, and weekday count, then explain the result. It does not book or approve leave.
 
-## Start here
+## Documentation
 
-- **[Learning handbook](docs/LEARNING-HANDBOOK.md):** concepts, architecture diagrams, code navigation, tradeoffs, interview questions, and a 15-minute revision route.
-- **[Learning roadmap](docs/ROADMAP.md):** eight milestones, exercises, completion criteria, and portfolio evidence.
-- **[Experiment log](docs/EXPERIMENTS.md):** record hypotheses, cases, observed results, and lessons.
+- **[Learning handbook](https://github.com/tlsomashekar/Handbook-ai/blob/main/docs/LEARNING-HANDBOOK.md):** concepts, architecture diagrams, code navigation, tradeoffs, interview questions, and a 15-minute revision route.
+- **[Learning roadmap](https://github.com/tlsomashekar/Handbook-ai/blob/main/docs/ROADMAP.md):** eight milestones, exercises, completion criteria, and portfolio evidence.
+- **[Experiment log](https://github.com/tlsomashekar/Handbook-ai/blob/main/docs/EXPERIMENTS.md):** record hypotheses, cases, observed results, and lessons.
 - **[Companion MCP client](https://github.com/tlsomashekar/employee-leave-mcp-client):** consumes the server’s balance tool from a separate application.
 
 ## What is implemented
@@ -81,6 +81,6 @@ This is a learning project with synthetic HR data. Upcoming milestones are plann
 
 The first milestone adds meaningful tests. No passing-test badge or accuracy claim is presented until there is evidence.
 
-## Interview walkthrough
+## Knowledge bank
 
-Explain the use case, trace one request using the handbook diagrams, show the code, demonstrate a failure case, then explain what your next experiment would prove. Keep the demo to about five minutes.
+Concept explanations, revision diagrams, interview questions, and learning exercises live in [Handbook-ai](https://github.com/tlsomashekar/Handbook-ai). This repository documents the runnable application and its current implementation.
