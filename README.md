@@ -1,5 +1,7 @@
 # Employee Leave AI Assistant
 
+[![CI](https://github.com/tlsomashekar/employee-leave-ai-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/tlsomashekar/employee-leave-ai-assistant/actions/workflows/ci.yml)
+
 A Java learning project that answers employee leave questions using **Spring AI, Gemini, RAG, tool calling, and an MCP server**. It includes structured extraction, local tools, policy retrieval, and a remote balance capability.
 
 **Example:** “Can John take annual leave from 2026-11-10 to 2026-11-12?” The local assessment endpoint can ask tools for his balance, company rules, and weekday count, then explain the result. It does not book or approve leave.
@@ -7,8 +9,9 @@ A Java learning project that answers employee leave questions using **Spring AI,
 ## Documentation
 
 - **[Learning handbook](https://github.com/tlsomashekar/Handbook-ai/blob/main/docs/LEARNING-HANDBOOK.md):** concepts, architecture diagrams, code navigation, tradeoffs, interview questions, and a 15-minute revision route.
-- **[Learning roadmap](https://github.com/tlsomashekar/Handbook-ai/blob/main/docs/ROADMAP.md):** eight milestones, exercises, completion criteria, and portfolio evidence.
-- **[Experiment log](https://github.com/tlsomashekar/Handbook-ai/blob/main/docs/EXPERIMENTS.md):** record hypotheses, cases, observed results, and lessons.
+- **[Learning roadmap](https://github.com/tlsomashekar/Handbook-ai/blob/main/docs/ROADMAP.md):** ten milestones, exercises, completion criteria, and portfolio evidence.
+- **[Session log](https://github.com/tlsomashekar/Handbook-ai/blob/main/docs/SESSION-LOG.md):** what has actually been done, session by session, with commit evidence.
+- **[Experiment log](https://github.com/tlsomashekar/Handbook-ai/blob/main/docs/EXPERIMENTS.md):** recorded hypotheses, cases, observed results, and lessons.
 - **[Companion MCP client](https://github.com/tlsomashekar/employee-leave-mcp-client):** consumes the server’s balance tool from a separate application.
 
 ## What is implemented
@@ -38,7 +41,7 @@ The separate balance fixture is a current limitation. Sharing services between l
 
 ## Run locally
 
-Stack: Java 21, Spring Boot 4.1.1, Spring AI 2.0.1, Google GenAI, Spring MVC, Springdoc.
+Stack: Java 21, Spring Boot 4.1.1, Spring AI 2.1.1, Google GenAI, Spring MVC, Springdoc.
 
 PowerShell, from this repository:
 
@@ -69,18 +72,18 @@ Fixture facts: John has 12 annual days, Mary 8, Alex 15; policy documents say an
 
 ## Verification and limits
 
-Verified on 1 November 2026: Maven `test` compiled the application on Java 21.0.8 and reported **0 tests executed**. Live Gemini calls and an end-to-end MCP exchange were not verified. There is no quality benchmark yet.
+**Verified 28–29 December 2026 (Session log, entries with commit evidence):**
 
-Current gaps: public holidays appear in policy but are not excluded by the calculator; assessment comparisons are model-driven; validation and error handling need work; balances are mocked and duplicated; the vector store is rebuilt at startup; responses do not expose sources; memory and employee authorization are not implemented.
+- 6 offline unit tests cover the working-day calculator (weekday weeks, weekend-only ranges, single days, public-holiday exclusion, reversed ranges, impossible dates). They run on plain JUnit — no Spring context, no API key, no network — and pass: **Tests run: 6, Failures: 0, BUILD SUCCESS**.
+- The holiday-mismatch defect (policy promised holiday exclusion; the calculator skipped only weekends) was reproduced as a failing test and fixed in `DateCalculationService` — commit `7c36643`, following failing commit `78ea9ff`. The regression test guards it.
+- Services are Spring-injected (`EmployeeService` is a `@Service`; `ChatController` uses constructor injection) — commit `3392405`.
+- **CI is green on GitHub Actions** for `7c36643` and `3392405` (and honestly red on `78ea9ff`, the failing-test commit — the intended red→green evidence). The badge above reflects the workflow.
+- Spring AI BOM is **2.1.1** (upgraded from 2.0.1). App startup after the bump has not yet been re-verified — recorded as an open item in the session log.
+
+Current gaps: assessment comparisons are still model-driven (typed Java eligibility is the next milestones); validation and error handling need work; balances are mocked and duplicated between local and MCP adapters; the vector store is rebuilt at startup; responses do not expose sources; memory and employee authorization are not implemented.
 
 This is a learning project with synthetic HR data. Upcoming milestones are planned work, not completed capabilities.
 
 ```powershell
 .\mvnw.cmd test
 ```
-
-The first milestone adds meaningful tests. No passing-test badge or accuracy claim is presented until there is evidence.
-
-## Knowledge bank
-
-Concept explanations, revision diagrams, interview questions, and learning exercises live in [Handbook-ai](https://github.com/tlsomashekar/Handbook-ai). This repository documents the runnable application and its current implementation.
