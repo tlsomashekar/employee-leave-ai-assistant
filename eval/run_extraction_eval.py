@@ -117,8 +117,8 @@ def main():
         pct = f"{100.0 * p_cnt / t_cnt:.1f}%" if t_cnt else "n/a"
         print(f"{field:<12}{p_cnt:>8}{t_cnt:>8}  {pct}")
 
-    overall_pass = sum(t[f]["pass"] for f in FIELDS)
-    overall_total = sum(t[f]["total"] for f in FIELDS)
+    overall_pass = sum(totals[f]["pass"] for f in FIELDS)
+    overall_total = sum(totals[f]["total"] for f in FIELDS)
     print(f"{'overall':<12}{overall_pass:>8}{overall_total:>8}  "
           f"{100.0 * overall_pass / overall_total:.1f}%")
 
