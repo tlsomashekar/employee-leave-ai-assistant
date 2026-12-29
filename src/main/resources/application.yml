@@ -23,6 +23,15 @@ spring:
           text:
             model: gemini-embedding-001
 
+# Observability: Spring AI's built-in observation logs for model calls
+# (prompt/completion tokens appear here when the provider reports them);
+# tool calls are logged structurally by ObservabilityService (ai.tools).
+logging:
+  level:
+    org.springframework.ai.chat.observation: DEBUG
+    ai.tools: INFO
+    ai.model: INFO
+
 ---
 # Local-model profile: no API key, no quota.
 # Start with: mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=ollama
