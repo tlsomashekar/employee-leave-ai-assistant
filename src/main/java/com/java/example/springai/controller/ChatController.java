@@ -10,9 +10,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.java.example.springai.model.LeaveAssessmentRequest;
 import com.java.example.springai.model.LeaveRequest;
+import com.java.example.springai.service.BalanceResult;
 import com.java.example.springai.service.DateCalculationService;
 import com.java.example.springai.service.EmployeeService;
+import com.java.example.springai.service.LeaveEligibility;
+import com.java.example.springai.service.LeaveEligibilityService;
 import com.java.example.springai.service.LeavePolicyService;
+import com.java.example.springai.service.WorkingDaysResult;
 
 @RestController
 public class ChatController {
@@ -21,15 +25,18 @@ public class ChatController {
     private final EmployeeService employeeService;
     private final LeavePolicyService leavePolicyService;
     private final DateCalculationService dateCalculationService;
+    private final LeaveEligibilityService leaveEligibilityService;
 
     public ChatController(ChatClient.Builder chatClientBuilder,
                           EmployeeService employeeService,
                           LeavePolicyService leavePolicyService,
-                          DateCalculationService dateCalculationService) {
+                          DateCalculationService dateCalculationService,
+                          LeaveEligibilityService leaveEligibilityService) {
         this.chatClient = chatClientBuilder.build();
         this.employeeService = employeeService;
         this.leavePolicyService = leavePolicyService;
         this.dateCalculationService = dateCalculationService;
+        this.leaveEligibilityService = leaveEligibilityService;
     }
 
     @GetMapping("/ai")
@@ -63,8 +70,8 @@ public class ChatController {
                 .entity(LeaveRequest.class);
     }
 
-    @Tool(description = "Get the remaining annual leave balance for an employee")
-    public String getLeaveBalance(String employee) {
+    @Tool(description = "Get the remaining annual leave balance for an employee as structured data")
+    public BalanceResult getLeaveBalance(String employee) {
         return employeeService.getEmployeeLeaveBalance(employee);
     }
 
@@ -94,9 +101,21 @@ public class ChatController {
         return leavePolicyService.getLeavePolicy();
     }
 
-    @Tool(description = "Calculate the number of working days between two dates. Dates must use yyyy-MM-dd format.")
-    public String countWorkingDays(String startDate, String endDate) {
+    @Tool(description = "Calculate the number of working days between two dates as structured data. Dates must use yyyy-MM-dd format.")
+    public WorkingDaysResult countWorkingDays(String startDate, String endDate) {
         return dateCalculationService.countWorkingDays(startDate, endDate);
+    }
+
+    /**
+     * Deterministic assessment tool: the model supplies the request facts,
+     * Java computes the decision from typed lookups. Model wording can never
+     * alter the returned eligibility.
+     */
+    @Tool(description = "Assess leave eligibility for an employee between two dates using deterministic Java rules. Dates must use yyyy-MM-dd format.")
+    public LeaveEligibility assessEligibility(String employee, String startDate, String endDate) {
+        BalanceResult balance = employeeService.getEmployeeLeaveBalance(employee);
+        WorkingDaysResult workingDays = dateCalculationService.countWorkingDays(startDate, endDate);
+        return leaveEligibilityService.assess(balance, workingDays);
     }
 
     @PostMapping("/leave-assessment")
@@ -107,18 +126,19 @@ public class ChatController {
                 .system("""
                         You are an HR leave assessment assistant.
 
-                        You have access to three tools:
-                        1. getLeaveBalance: retrieves an employee's available leave.
+                        You have access to these tools:
+                        1. getLeaveBalance: retrieves an employee's available leave as structured data.
                         2. getLeavePolicy: retrieves company leave rules.
-                        3. countWorkingDays: calculates working days between dates.
+                        3. countWorkingDays: calculates working days between dates as structured data.
+                        4. assessEligibility: computes the eligibility decision with deterministic Java rules.
 
                         Instructions:
-                        - Use the tools to retrieve the required information.
-                        - Use the employee name and dates from the request.
-                        - Check the leave balance against the working days required.
-                        - Explain your calculation.
+                        - Always use the assessEligibility tool for the decision.
+                        - The tool result is authoritative: explain it in plain language.
+                        - Do not recompute, override, or reinterpret the decision.
                         - Do not invent employee balances or policy details.
                         - Do not claim leave has been approved or booked.
+                        - Mention that manager approval is still required.
                         - If information is missing, ask for clarification.
                         """)
                 .user(request.message())

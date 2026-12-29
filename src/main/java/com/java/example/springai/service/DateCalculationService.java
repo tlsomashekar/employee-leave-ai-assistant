@@ -20,18 +20,26 @@ public class DateCalculationService {
         this.publicHolidays = Set.copyOf(publicHolidays);
     }
 
-    public String countWorkingDays(String startDate, String endDate) {
+    /**
+     * Typed calculation: parses and validates the range, then counts working
+     * days excluding weekends and configured public holidays. Unparseable or
+     * reversed ranges return an invalid result — never an exception, never
+     * prose for callers to parse.
+     */
+    public WorkingDaysResult countWorkingDays(String startDate, String endDate) {
         LocalDate start;
         LocalDate end;
         try {
             start = LocalDate.parse(startDate);
             end = LocalDate.parse(endDate);
         } catch (DateTimeParseException e) {
-            return "Invalid date: start and end must be valid yyyy-MM-dd dates.";
+            return WorkingDaysResult.invalid(
+                    "Invalid date: start and end must be valid yyyy-MM-dd dates.");
         }
 
         if (end.isBefore(start)) {
-            return "Invalid date range: end date is before start date.";
+            return WorkingDaysResult.invalid(
+                    "Invalid date range: end date is before start date.");
         }
 
         long workingDays = start.datesUntil(end.plusDays(1))
@@ -40,8 +48,6 @@ public class DateCalculationService {
                 .filter(date -> !publicHolidays.contains(date))
                 .count();
 
-        return "There are " + workingDays
-                + " working days between " + startDate
-                + " and " + endDate + ".";
+        return WorkingDaysResult.of((int) workingDays);
     }
 }

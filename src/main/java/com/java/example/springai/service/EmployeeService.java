@@ -5,14 +5,18 @@ import org.springframework.stereotype.Service;
 @Service
 public class EmployeeService {
 
-       public String getEmployeeLeaveBalance(String employee) {
-
-        // For now, pretend this came from a database.
-        return switch (employee.toLowerCase()) {
-            case "john" -> "John has 12 days of annual leave remaining.";
-            case "mary" -> "Mary has 8 days of annual leave remaining.";
-            case "alex" -> "Alex has 15 days of annual leave remaining.";
-            default -> "Employee not found.";
+    /**
+     * Typed lookup. The employee name (whether typed by a user or extracted
+     * by a model) is inert data used only to select a fixture row — it can
+     * never authorize anything or change a computed result.
+     */
+    public BalanceResult getEmployeeLeaveBalance(String employee) {
+        String key = employee == null ? "" : employee.trim().toLowerCase();
+        return switch (key) {
+            case "john" -> BalanceResult.of("John", 12);
+            case "mary" -> BalanceResult.of("Mary", 8);
+            case "alex" -> BalanceResult.of("Alex", 15);
+            default -> BalanceResult.notFound(employee == null ? "" : employee.trim());
         };
     }
 }
