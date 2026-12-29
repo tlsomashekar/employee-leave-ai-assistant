@@ -2,6 +2,9 @@ spring:
   application:
     name: springai
   ai:
+    model:
+      chat: google-genai
+      embedding: google-genai
     mcp:
       server:
         enabled: true
@@ -19,3 +22,29 @@ spring:
           api-key: ${GEMINI_API_KEY}
           text:
             model: gemini-embedding-001
+
+---
+# Local-model profile: no API key, no quota.
+# Start with: mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=ollama
+# Requires: Ollama running and models pulled (phi4-mini, nomic-embed-text)
+# Google autoconfigs are excluded so exactly one chat/embedding bean exists.
+spring:
+  config:
+    activate:
+      on-profile: ollama
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.model.google.genai.autoconfigure.GoogleGenAiChatAutoConfiguration
+      - org.springframework.ai.model.google.genai.autoconfigure.embedding.GoogleGenAiTextEmbeddingAutoConfiguration
+  ai:
+    model:
+      chat: ollama
+      embedding: ollama
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: phi4-mini:latest
+      embedding:
+        options:
+          model: nomic-embed-text:latest
