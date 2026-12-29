@@ -112,9 +112,10 @@ def main():
 
     print(f"\n{'field':<12}{'correct':>8}{'/total':>8}  accuracy")
     for field in FIELDS:
-        p, t = totals[field]["pass"], totals[field]["total"]
-        pct = f"{100.0 * p / t:.1f}%" if t else "n/a"
-        print(f"{field:<12}{p:>8}{t:>8}  {pct}")
+        p_cnt = totals[field]["pass"]
+        t_cnt = totals[field]["total"]
+        pct = f"{100.0 * p_cnt / t_cnt:.1f}%" if t_cnt else "n/a"
+        print(f"{field:<12}{p_cnt:>8}{t_cnt:>8}  {pct}")
 
     overall_pass = sum(t[f]["pass"] for f in FIELDS)
     overall_total = sum(t[f]["total"] for f in FIELDS)
