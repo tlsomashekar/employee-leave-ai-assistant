@@ -1,0 +1,27 @@
+name: CI
+
+# Offline test run. GEMINI_API_KEY is deliberately NOT set in this
+# environment: a green run is itself the proof that the tests need no
+# model, no network, and no secrets.
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run offline tests
+        run: chmod +x mvnw && ./mvnw -B test
