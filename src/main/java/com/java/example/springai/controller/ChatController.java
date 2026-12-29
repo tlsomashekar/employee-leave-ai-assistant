@@ -22,11 +22,14 @@ public class ChatController {
     private final LeavePolicyService leavePolicyService;
     private final DateCalculationService dateCalculationService;
 
-    public ChatController(ChatClient.Builder chatClientBuilder) {
+    public ChatController(ChatClient.Builder chatClientBuilder,
+                          EmployeeService employeeService,
+                          LeavePolicyService leavePolicyService,
+                          DateCalculationService dateCalculationService) {
         this.chatClient = chatClientBuilder.build();
-        this.employeeService = new EmployeeService();
-        this.leavePolicyService = new LeavePolicyService();
-        this.dateCalculationService = new DateCalculationService();
+        this.employeeService = employeeService;
+        this.leavePolicyService = leavePolicyService;
+        this.dateCalculationService = dateCalculationService;
     }
 
     @GetMapping("/ai")
@@ -85,42 +88,42 @@ public class ChatController {
                 .call()
                 .content();
     }
-    
+
     @Tool(description = "Get the annual leave policy and eligibility rules")
-public String getLeavePolicy() {
-    return leavePolicyService.getLeavePolicy();
-}
+    public String getLeavePolicy() {
+        return leavePolicyService.getLeavePolicy();
+    }
 
-@Tool(description = "Calculate the number of working days between two dates. Dates must use yyyy-MM-dd format.")
-public String countWorkingDays(String startDate, String endDate) {
-    return dateCalculationService.countWorkingDays(startDate, endDate);
-}
+    @Tool(description = "Calculate the number of working days between two dates. Dates must use yyyy-MM-dd format.")
+    public String countWorkingDays(String startDate, String endDate) {
+        return dateCalculationService.countWorkingDays(startDate, endDate);
+    }
 
-@PostMapping("/leave-assessment")
-public String assessLeave(@RequestBody LeaveAssessmentRequest request) {
+    @PostMapping("/leave-assessment")
+    public String assessLeave(@RequestBody LeaveAssessmentRequest request) {
 
-    return chatClient
-            .prompt()
-            .system("""
-                    You are an HR leave assessment assistant.
+        return chatClient
+                .prompt()
+                .system("""
+                        You are an HR leave assessment assistant.
 
-                    You have access to three tools:
-                    1. getLeaveBalance: retrieves an employee's available leave.
-                    2. getLeavePolicy: retrieves company leave rules.
-                    3. countWorkingDays: calculates working days between dates.
+                        You have access to three tools:
+                        1. getLeaveBalance: retrieves an employee's available leave.
+                        2. getLeavePolicy: retrieves company leave rules.
+                        3. countWorkingDays: calculates working days between dates.
 
-                    Instructions:
-                    - Use the tools to retrieve the required information.
-                    - Use the employee name and dates from the request.
-                    - Check the leave balance against the working days required.
-                    - Explain your calculation.
-                    - Do not invent employee balances or policy details.
-                    - Do not claim leave has been approved or booked.
-                    - If information is missing, ask for clarification.
-                    """)
-            .user(request.message())
-            .tools(this)
-            .call()
-            .content();
-}
+                        Instructions:
+                        - Use the tools to retrieve the required information.
+                        - Use the employee name and dates from the request.
+                        - Check the leave balance against the working days required.
+                        - Explain your calculation.
+                        - Do not invent employee balances or policy details.
+                        - Do not claim leave has been approved or booked.
+                        - If information is missing, ask for clarification.
+                        """)
+                .user(request.message())
+                .tools(this)
+                .call()
+                .content();
+    }
 }

@@ -1,5 +1,8 @@
 package com.java.example.springai.service;
 
+import org.springframework.stereotype.Service;
+
+@Service
 public class EmployeeService {
 
        public String getEmployeeLeaveBalance(String employee) {
